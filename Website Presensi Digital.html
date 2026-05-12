@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIAKAD - Presensi Online</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        /* Transisi halus untuk dark mode */
+        .dark-mode { background-color: #1a202c !important; color: #e2e8f0 !important; }
+        .dark-card { background-color: #2d3748 !important; color: white !important; border-color: #4a5568 !important; }
+        .dark-input { background-color: #4a5568 !important; color: white !important; border-color: #718096 !important; }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans transition-colors duration-300" id="body">
+
+    <!-- HALAMAN LOGIN -->
+    <div id="login-page" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-600 to-indigo-800">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl w-96 text-center transform transition-all hover:scale-105">
+            <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <span class="text-3xl"><img src="https://4.bp.blogspot.com/_ngUbl35YpQI/TIrhT-F0fCI/AAAAAAAAAco/dGnxE1YEiNM/s1600/LOGO+MBOS+STIKOM.jpg"</span>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">SIAKAD LOGIN</h2>
+            <p class="text-gray-500 mb-6 text-sm">Masukkan NIM untuk mengakses sistem</p>
+            <form id="loginForm" class="space-y-4">
+                <input type="text" pattern="[0-9]+" title="NIM hanya boleh berisi angka" inputmode="numeric" placeholder="NIM (Contoh: 12345)" id="loginNim" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all" required>
+                <input type="password" placeholder="Password" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all" required>
+                <button type="submit" class="w-full bg-blue-600 text-white p-3 rounded-lg font-bold hover:bg-blue-700 shadow-lg transition-all active:scale-95">MASUK</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- SISTEM UTAMA -->
+    <div id="main-system" class="hidden min-h-screen">
+        <nav class="bg-blue-700 text-white p-4 shadow-lg flex justify-between items-center sticky top-0 z-50">
+            <!-- Ganti bagian ini di dalam Navbar -->
+<div class="flex items-center gap-3">
+    <div class="bg-white p-1 rounded-lg w-10 h-10 flex items-center justify-center overflow-hidden">
+        <!-- GANTI URL DI BAWAH INI DENGAN LOGO ANDA -->
+        <img src="https://4.bp.blogspot.com/_ngUbl35YpQI/TIrhT-F0fCI/AAAAAAAAAco/dGnxE1YEiNM/s1600/LOGO+MBOS+STIKOM.jpg" alt="Logo" class="w-full h-full object-contain" id="navLogo">
+    </div>
+    <span class="font-bold text-xl tracking-tight">SIAKAD STIKOM CKI</span>
+</div>
+            <div class="flex items-center gap-4">
+                <span id="userDisplay" class="hidden md:inline text-sm bg-blue-800 px-3 py-1 rounded-full"></span>
+                <button onclick="logout()" class="bg-red-500 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-red-600 transition-colors">Keluar</button>
+            </div>
+        </nav>
+
+        <div class="container mx-auto p-6">
+            <div class="mb-10 text-center">
+                <h1 class="text-3xl font-bold mb-4 text-gray-800 transition-colors duration-300" id="welcomeText">Selamat Datang</h1>
+                <div class="relative max-w-2xl mx-auto">
+                    <input type="text" id="mainSearch" onkeyup="searchFeature()" placeholder="Cari fitur (Presensi, Jadwal, Rekap, Riwayat)..." class="w-full p-4 pl-12 rounded-full shadow-lg border-2 border-transparent focus:border-blue-500 outline-none transition-all text-gray-700">
+                    <span class="absolute left-4 top-4 text-gray-400">🔍</span>
+                    <div id="searchResults" class="absolute bg-white w-full mt-2 rounded-xl shadow-2xl hidden z-10 border overflow-hidden"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-10">
+                <div onclick="showSection('presensi')" class="feature-card cursor-pointer bg-white p-4 rounded-xl shadow-md hover:shadow-xl transition-all border-t-4 border-blue-500 group">
+                    <h3 class="font-bold text-blue-700 group-hover:scale-105 transition-transform">📍 Input Presensi</h3>
+                </div>
+                <div onclick="showSection('jadwal')" class="feature-card cursor-pointer bg-white p-4 rounded-xl shadow-md hover:shadow-xl transition-all border-t-4 border-green-500 group">
+                    <h3 class="font-bold text-green-700 group-hover:scale-105 transition-transform">📅 Jadwal Kuliah</h3>
+                </div>
+                <div onclick="showSection('rekap')" class="feature-card cursor-pointer bg-white p-4 rounded-xl shadow-md hover:shadow-xl transition-all border-t-4 border-yellow-500 group">
+                    <h3 class="font-bold text-yellow-700 group-hover:scale-105 transition-transform">📊 Rekap Absensi</h3>
+                </div>
+                <div onclick="showSection('riwayat')" class="feature-card cursor-pointer bg-white p-4 rounded-xl shadow-md hover:shadow-xl transition-all border-t-4 border-red-500 group">
+                    <h3 class="font-bold text-red-700 group-hover:scale-105 transition-transform">📜 Riwayat Data</h3>
+                </div>
+                <div onclick="toggleTheme()" class="feature-card cursor-pointer bg-white p-4 rounded-xl shadow-md hover:shadow-xl transition-all border-t-4 border-purple-500 group">
+                    <h3 class="font-bold text-purple-700 group-hover:scale-105 transition-transform">🎨 Ubah Tema</h3>
+                </div>
+            </div>
+
+            <div id="content-area" class="bg-white p-8 rounded-2xl shadow-xl min-h-[400px] transition-colors">
+                
+                <!-- SECTION: PRESENSI -->
+                <div id="sec-presensi" class="content-section animate-fade-in">
+                    <h2 class="text-2xl font-bold mb-6 text-blue-700 flex items-center gap-2">
+                        <span>📝</span> Absensi Kehadiran
+                    </h2>
+                    <form id="absensiForm" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block mb-2 font-semibold text-sm">Nama Lengkap</label>
+                            <input type="text" id="absNama" placeholder="Masukkan nama" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-700" required>
+                        </div>
+                        <div>
+                            <label class="block mb-2 font-semibold text-sm">NIM</label>
+                            <input type="text" id="absNim" pattern="[0-9]+" title="NIM hanya boleh berisi angka" placeholder="Masukkan NIM kembali" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-700" required>
+                        </div>
+                        <div>
+                            <label class="block mb-2 font-semibold text-sm">Jurusan</label>
+                            <select id="absJurusan" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-700" required>
+                                <option value="" disabled selected>-- Pilih Jurusan --</option>
+                                <option value="Sistem Informasi">Sistem Informasi</option>
+                                <option value="Teknik Informatika">Teknik Informatika</option>
+                                <option value="Bisnis Digital">Bisnis Digital</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block mb-2 font-semibold text-sm">Mata Kuliah</label>
+                            <select id="absMk" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 text-gray-700" required>
+                                <option value="" disabled selected>-- Pilih Mata Kuliah --</option>
+                                <option value="Basis Data">Basis Data</option>
+                                <option value="Kalkulus">Kalkulus</option>
+                                <option value="Pemrograman Web">Pemrograman Web</option>
+                                <option value="Sistem Operasi">Sistem Operasi</option>
+                                <option value="Etika Profesi">Etika Profesi</option>
+                                <option value="Algoritma & Struktur Data">Algoritma & Struktur Data</option>
+                                <option value="Jaringan Komputer">Jaringan Komputer</option>
+                                <option value="Manajemen Proyek TI">Manajemen Proyek TI</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block mb-2 font-semibold text-sm">Metode Kuliah</label>
+                            <div class="flex gap-4 p-3">
+                                <label class="flex items-center gap-2"><input type="radio" name="metode" value="Luring" checked> Luring</label>
+                                <label class="flex items-center gap-2"><input type="radio" name="metode" value="Daring"> Daring</label>
+                            </div>
+                        </div>
+                        <div class="md:col-span-2">
+                            <button type="submit" class="w-full md:w-auto bg-blue-600 text-white px-10 py-3 rounded-lg font-bold hover:bg-blue-700 transition-all">Submit Kehadiran</button>
+                        </div>
+                    </form>
+                    <div id="qrCodeResult" class="mt-10 hidden text-center border-t pt-8 animate-bounce-in">
+                        <p class="font-bold text-green-600 text-lg">Presensi Berhasil Dicatat!</p>
+                        <div class="bg-white p-4 inline-block rounded-xl shadow-md mt-4 border">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=VALID-PRESENSI" alt="Barcode" class="mx-auto">
+                        </div>
+                        <p class="text-sm text-gray-400 mt-3 italic">Data telah disimpan ke dalam sistem.</p>
+                    </div>
+                </div>
+
+                <!-- SECTION: JADWAL -->
+                <div id="sec-jadwal" class="content-section hidden">
+                    <h2 class="text-2xl font-bold mb-6 text-green-700">📅 Jadwal Kuliah Semester Ini</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse rounded-lg overflow-hidden">
+                            <thead>
+                                <tr class="bg-green-500 text-white">
+                                    <th class="p-4">Hari</th>
+                                    <th class="p-4">Mata Kuliah</th>
+                                    <th class="p-4">Jam</th>
+                                    <th class="p-4">Ruang</th>
+                                </tr>
+                            </thead>
+                            <tbody id="jadwalTable" class="text-gray-700 bg-gray-50">
+                                <!-- Data di-render lewat JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SECTION: REKAP DATA -->
+                <div id="sec-rekap" class="content-section hidden">
+                    <h2 class="text-2xl font-bold mb-6 text-yellow-600">📊 Rekapitulasi Kehadiran</h2>
+                    <p class="text-sm text-gray-500 mb-4">Data di bawah ini disinkronkan secara otomatis dari form kehadiran yang telah Anda isi.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                        <div class="bg-blue-50 p-6 rounded-xl border border-blue-100 text-center dark:bg-gray-800 dark:border-gray-700">
+                            <span class="text-gray-500 dark:text-gray-400 block text-sm">Total Kehadiran</span>
+                            <span class="text-3xl font-bold text-blue-700" id="rekapHadir">0</span>
+                        </div>
+                        <div class="bg-green-50 p-6 rounded-xl border border-green-100 text-center dark:bg-gray-800 dark:border-gray-700">
+                            <span class="text-gray-500 dark:text-gray-400 block text-sm">Total SKS Dicapai</span>
+                            <span class="text-3xl font-bold text-green-700" id="rekapSks">0</span>
+                        </div>
+                        <div class="bg-yellow-50 p-6 rounded-xl border border-yellow-100 text-center dark:bg-gray-800 dark:border-gray-700">
+                            <span class="text-gray-500 dark:text-gray-400 block text-sm">Target Semester</span>
+                            <span class="text-3xl font-bold text-yellow-700">56 Kehadiran</span>
+                        </div>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-4 mb-2">
+                        <div id="progressBar" class="bg-blue-600 h-4 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <p class="text-right text-sm font-semibold text-gray-600 dark:text-gray-300" id="rekapPersen">Persentase Kehadiran: 0%</p>
+                </div>
+
+                <!-- SECTION: RIWAYAT FILTER -->
+                <div id="sec-riwayat" class="content-section hidden">
+                    <h2 class="text-2xl font-bold mb-6 text-red-600">📜 Riwayat Presensi Anda</h2>
+                    
+                    <div class="bg-gray-50 p-4 rounded-lg mb-6 border dark:bg-gray-800 dark:border-gray-700">
+                        <label class="block font-semibold mb-2 text-sm">Filter Berdasarkan:</label>
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            <select id="filterType" onchange="toggleFilterInput()" class="p-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none w-full sm:w-1/3">
+                                <option value="all">Tampilkan Semua</option>
+                                <option value="day">Per Hari</option>
+                                <option value="week">Per Minggu</option>
+                                <option value="month">Per Bulan</option>
+                                <option value="year">Per Tahun</option>
+                            </select>
+
+                            <input type="date" id="inputDay" class="filter-input hidden p-2 border rounded-lg w-full sm:w-2/3" onchange="renderRiwayat()">
+                            <input type="week" id="inputWeek" class="filter-input hidden p-2 border rounded-lg w-full sm:w-2/3" onchange="renderRiwayat()">
+                            <input type="month" id="inputMonth" class="filter-input hidden p-2 border rounded-lg w-full sm:w-2/3" onchange="renderRiwayat()">
+                            <input type="number" id="inputYear" placeholder="Contoh: 2024" class="filter-input hidden p-2 border rounded-lg w-full sm:w-2/3" onkeyup="renderRiwayat()" onchange="renderRiwayat()">
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse rounded-lg overflow-hidden border">
+                            <thead>
+                                <tr class="bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-white">
+                                    <th class="p-4">Tanggal & Waktu</th>
+                                    <th class="p-4">Jurusan</th>
+                                    <th class="p-4">Mata Kuliah</th>
+                                    <th class="p-4">Metode</th>
+                                    <th class="p-4">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="riwayatTable" class="text-gray-700 bg-white dark:bg-gray-800 dark:text-gray-300">
+                                <!-- Data di-render lewat JS -->
+                            </tbody>
+                        </table>
+                        <div id="riwayatKosong" class="text-center p-8 text-gray-500 hidden">Belum ada data absensi untuk filter ini.</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Jadwal Diperbarui: Senin - Jumat
+        const JADWAL_DATA = [
+            { hari: 'Senin', mk: 'Basis Data', jam: '08:00 - 10:00', ruang: 'Lab 01' },
+            { hari: 'Senin', mk: 'Kalkulus', jam: '10:30 - 12:30', ruang: 'R.201' },
+            { hari: 'Selasa', mk: 'Pemrograman Web', jam: '10:00 - 12:00', ruang: 'R.302' },
+            { hari: 'Selasa', mk: 'Sistem Operasi', jam: '13:00 - 15:00', ruang: 'Lab 03' },
+            { hari: 'Rabu', mk: 'Etika Profesi', jam: '08:00 - 10:00', ruang: 'R.101' },
+            { hari: 'Rabu', mk: 'Algoritma & Struktur Data', jam: '13:00 - 15:00', ruang: 'Lab 02' },
+            { hari: 'Kamis', mk: 'Jaringan Komputer', jam: '08:00 - 10:30', ruang: 'Lab 02' },
+            { hari: 'Kamis', mk: 'Kecerdasan Buatan', jam: '11:00 - 13:00', ruang: 'R.305' },
+            { hari: 'Jumat', mk: 'Manajemen Proyek TI', jam: '08:00 - 10:00', ruang: 'R.401' },
+            { hari: 'Jumat', mk: 'Pendidikan Agama', jam: '13:30 - 15:00', ruang: 'R.Aula' }
+        ];
+
+        // State Aplikasi
+        let currentNim = '';
+        let allAbsensi = JSON.parse(localStorage.getItem('siakad_absensi')) || [];
+
+        // Logic Login
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nimInput = document.getElementById('loginNim').value;
+            
+            if(!/^\d+$/.test(nimInput)) {
+                Swal.fire({ icon: 'error', title: 'Oops...', text: 'NIM harus berupa angka!' });
+                return;
+            }
+
+            currentNim = nimInput;
+            
+            Swal.fire({
+                title: 'Sedang Memverifikasi...',
+                timer: 800,
+                showConfirmButton: false,
+                didOpen: () => { Swal.showLoading() }
+            }).then(() => {
+                document.getElementById('login-page').classList.add('hidden');
+                document.getElementById('main-system').classList.remove('hidden');
+                document.getElementById('welcomeText').innerText = `Selamat Datang, Mahasiswa (${currentNim})`;
+                document.getElementById('userDisplay').innerText = `User: ${currentNim}`;
+                
+                // Hapus auto-fill NIM agar mahasiswa harus mengisinya kembali secara manual
+                // document.getElementById('absNim').value = currentNim; 
+                
+                renderJadwal();
+                updateRekap();
+                renderRiwayat();
+            });
+        });
+
+        function logout() {
+            Swal.fire({
+                title: 'Keluar?',
+                text: "Sesi Anda akan berakhir.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'Ya, Keluar'
+            }).then((result) => {
+                if (result.isConfirmed) location.reload();
+            });
+        }
+
+        // Form Presensi Submit
+        document.getElementById('absensiForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const mk = document.getElementById('absMk').value;
+            const jurusan = document.getElementById('absJurusan').value;
+            const metode = document.querySelector('input[name="metode"]:checked').value;
+            const nama = document.getElementById('absNama').value;
+            const nimManual = document.getElementById('absNim').value;
+            const tgl = new Date();
+
+            const newAbsensi = {
+                nim: nimManual, 
+                nama: nama,
+                jurusan: jurusan,
+                mk: mk,
+                metode: metode,
+                tanggal: tgl.toISOString(),
+            };
+
+            // Simpan ke array dan localStorage
+            allAbsensi.push(newAbsensi);
+            localStorage.setItem('siakad_absensi', JSON.stringify(allAbsensi));
+
+            document.getElementById('qrCodeResult').classList.remove('hidden');
+            Swal.fire({
+                icon: 'success',
+                title: 'Berhasil!',
+                text: 'Kehadiran Anda telah dicatat oleh sistem.',
+                confirmButtonColor: '#2563eb'
+            });
+
+            document.getElementById('qrCodeResult').scrollIntoView({ behavior: 'smooth' });
+            
+            updateRekap();
+            renderRiwayat();
+        });
+
+        // Update Rekapitulasi
+        function updateRekap() {
+            const myAbsensi = allAbsensi.filter(a => a.nim === currentNim);
+            const totalHadir = myAbsensi.length;
+            const totalSks = totalHadir * 2; 
+            const targetSemester = 56;
+            let persentase = (totalHadir / targetSemester) * 100;
+            if (persentase > 100) persentase = 100;
+
+            document.getElementById('rekapHadir').innerText = `${totalHadir} Kali`;
+            document.getElementById('rekapSks').innerText = `${totalSks} SKS`;
+            document.getElementById('progressBar').style.width = `${persentase.toFixed(1)}%`;
+            document.getElementById('rekapPersen').innerText = `Persentase Kehadiran: ${persentase.toFixed(1)}%`;
+        }
+
+        // Filter Riwayat Data
+        function toggleFilterInput() {
+            const filterType = document.getElementById('filterType').value;
+            document.querySelectorAll('.filter-input').forEach(el => {
+                el.classList.add('hidden');
+                el.value = '';
+            });
+
+            if (filterType === 'day') document.getElementById('inputDay').classList.remove('hidden');
+            if (filterType === 'week') document.getElementById('inputWeek').classList.remove('hidden');
+            if (filterType === 'month') document.getElementById('inputMonth').classList.remove('hidden');
+            if (filterType === 'year') document.getElementById('inputYear').classList.remove('hidden');
+            
+            renderRiwayat();
+        }
+
+        function getWeek(dateString) {
+            const d = new Date(dateString);
+            d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay()||7));
+            const yearStart = new Date(Date.UTC(d.getUTCFullYear(),0,1));
+            const weekNo = Math.ceil(( ( (d - yearStart) / 86400000) + 1)/7);
+            return d.getUTCFullYear() + "-W" + (weekNo < 10 ? "0" : "") + weekNo;
+        }
+
+        // Render Tabel Riwayat
+        function renderRiwayat() {
+            const myAbsensi = allAbsensi.filter(a => a.nim === currentNim);
+            const filterType = document.getElementById('filterType').value;
+            
+            let filteredData = myAbsensi;
+
+            if (filterType === 'day') {
+                const dayVal = document.getElementById('inputDay').value;
+                if(dayVal) filteredData = myAbsensi.filter(a => a.tanggal.split('T')[0] === dayVal);
+            } 
+            else if (filterType === 'month') {
+                const monthVal = document.getElementById('inputMonth').value;
+                if(monthVal) filteredData = myAbsensi.filter(a => a.tanggal.startsWith(monthVal));
+            } 
+            else if (filterType === 'year') {
+                const yearVal = document.getElementById('inputYear').value;
+                if(yearVal) filteredData = myAbsensi.filter(a => new Date(a.tanggal).getFullYear().toString() === yearVal);
+            } 
+            else if (filterType === 'week') {
+                const weekVal = document.getElementById('inputWeek').value;
+                if(weekVal) filteredData = myAbsensi.filter(a => getWeek(a.tanggal) === weekVal);
+            }
+
+            const tableBody = document.getElementById('riwayatTable');
+            const pesanKosong = document.getElementById('riwayatKosong');
+            tableBody.innerHTML = '';
+
+            if(filteredData.length === 0) {
+                pesanKosong.classList.remove('hidden');
+            } else {
+                pesanKosong.classList.add('hidden');
+                filteredData.sort((a,b) => new Date(b.tanggal) - new Date(a.tanggal)).forEach(data => {
+                    const dt = new Date(data.tanggal);
+                    const formattedDate = dt.toLocaleDateString('id-ID') + ' ' + dt.toLocaleTimeString('id-ID');
+                    // Menyediakan fallback jika jurusan belum ada (untuk data lama yang masih tersimpan di localstorage)
+                    const userJurusan = data.jurusan || '-';
+                    
+                    tableBody.innerHTML += `
+                        <tr class="border-b hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                            <td class="p-4 text-sm">${formattedDate}</td>
+                            <td class="p-4 text-sm">${userJurusan}</td>
+                            <td class="p-4 font-semibold">${data.mk}</td>
+                            <td class="p-4"><span class="bg-gray-200 dark:bg-gray-600 px-2 py-1 rounded text-xs">${data.metode}</span></td>
+                            <td class="p-4 text-green-600 font-bold">Hadir</td>
+                        </tr>
+                    `;
+                });
+            }
+        }
+
+        // Navigasi
+        function showSection(id) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.add('hidden'));
+            const target = document.getElementById('sec-' + id);
+            target.classList.remove('hidden');
+            if(window.innerWidth < 768) target.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Render Jadwal
+        function renderJadwal() {
+            const table = document.getElementById('jadwalTable');
+            table.innerHTML = JADWAL_DATA.map(item => `
+                <tr class="border-b hover:bg-gray-100 transition-colors dark:bg-gray-800 dark:hover:bg-gray-700">
+                    <td class="p-4 font-semibold">${item.hari}</td>
+                    <td class="p-4">${item.mk}</td>
+                    <td class="p-4">${item.jam}</td>
+                    <td class="p-4"><span class="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 px-2 py-1 rounded text-xs">${item.ruang}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        // Pencarian Fitur
+        const features = [
+            { name: 'Input Presensi', id: 'presensi' },
+            { name: 'Jadwal Kuliah', id: 'jadwal' },
+            { name: 'Rekap Absensi', id: 'rekap' },
+            { name: 'Riwayat Absensi (Hari/Bulan/Tahun)', id: 'riwayat' }
+        ];
+
+        function searchFeature() {
+            const input = document.getElementById('mainSearch').value.toLowerCase();
+            const results = document.getElementById('searchResults');
+            results.innerHTML = '';
+            
+            if(input) {
+                const filtered = features.filter(f => f.name.toLowerCase().includes(input));
+                if(filtered.length > 0) {
+                    filtered.forEach(f => {
+                        const div = document.createElement('div');
+                        div.className = 'p-4 hover:bg-blue-50 dark:hover:bg-gray-700 cursor-pointer border-b last:border-0 text-gray-700 dark:text-gray-200 flex items-center justify-between';
+                        div.innerHTML = `<span>${f.name}</span><span class="text-xs text-blue-500">Buka →</span>`;
+                        div.onclick = () => {
+                            showSection(f.id);
+                            results.classList.add('hidden');
+                            document.getElementById('mainSearch').value = '';
+                        };
+                        results.appendChild(div);
+                    });
+                    results.classList.remove('hidden');
+                } else {
+                    results.classList.add('hidden');
+                }
+            } else {
+                results.classList.add('hidden');
+            }
+        }
+
+        // Tema Gelap/Terang
+        function toggleTheme() {
+            const body = document.getElementById('body');
+            const content = document.getElementById('content-area');
+            const cards = document.querySelectorAll('.feature-card');
+            
+            body.classList.toggle('dark-mode');
+            content.classList.toggle('dark-card');
+            
+            cards.forEach(card => {
+                card.classList.toggle('dark-card');
+            });
+
+            const nav = document.querySelector('nav');
+            const title = document.getElementById('welcomeText');
+            
+            if(body.classList.contains('dark-mode')) {
+                nav.classList.replace('bg-blue-700', 'bg-gray-900');
+                title.classList.replace('text-gray-800', 'text-white');
+            } else {
+                nav.classList.replace('bg-gray-900', 'bg-blue-700');
+                title.classList.replace('text-white', 'text-gray-800');
+            }
+        }
+
+        window.onclick = function(event) {
+            if (!event.target.matches('#mainSearch')) {
+                document.getElementById('searchResults').classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
